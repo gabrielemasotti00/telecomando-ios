@@ -1,0 +1,5 @@
+shots/
+dist/
+build/
+*.xcodeproj/
+Sources/Info.plist
