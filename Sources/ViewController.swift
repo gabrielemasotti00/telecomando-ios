@@ -40,13 +40,19 @@ final class ViewController: UIViewController, WKNavigationDelegate {
         NSLayoutConstraint.activate([
             panel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             panel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            panel.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -48),
+            panel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            panel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
         ])
 
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             if self?.panel.isHidden == false { self?.load() }
         }
-        load()
+    }
+
+    private var started = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if !started { started = true; load() }  // l'avviso del link si può mostrare solo a vista già in finestra
     }
 
     private func load() {
@@ -68,12 +74,12 @@ final class ViewController: UIViewController, WKNavigationDelegate {
         present(a, animated: true)
     }
 
-    private func fail(_ text: String) {
-        msg.text = text + "\nControlla che il PC sia acceso, il server avviato e di essere sul Wi-Fi di casa."
+    private func fail(_ text: String, _ error: Error? = nil) {
+        msg.text = text + (error.map { "\n(\($0.localizedDescription))" } ?? "") + "\nControlla che il PC sia acceso, il server avviato e di essere sul Wi-Fi di casa."
         panel.isHidden = false
     }
 
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fail("Non riesco a raggiungere il telecomando.") }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fail("Connessione interrotta.") }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fail("Non riesco a raggiungere il telecomando.", error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fail("Connessione interrotta.", error) }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { panel.isHidden = true }
 }

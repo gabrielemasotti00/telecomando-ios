@@ -31,7 +31,8 @@ jobs:
             xcrun simctl launch $u it.gabri.telecomando -remote-url "http://127.0.0.1:8000/"; sleep 8
             xcrun simctl io $u screenshot shots/$n-2-pagina.png
             xcrun simctl terminate $u it.gabri.telecomando
-            xcrun simctl launch $u it.gabri.telecomando -remote-url "http://127.0.0.1:9/"; sleep 8
+            xcrun simctl launch $u it.gabri.telecomando -remote-url "http://127.0.0.1:9/"; sleep 3
+            xcrun simctl io $u screenshot shots/$n-3-errore-3s.png; sleep 8
             xcrun simctl io $u screenshot shots/$n-3-errore.png
           done
       - uses: actions/upload-artifact@v4
