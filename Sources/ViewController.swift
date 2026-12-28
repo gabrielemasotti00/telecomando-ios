@@ -75,11 +75,12 @@ final class ViewController: UIViewController, WKNavigationDelegate {
     }
 
     private func fail(_ text: String, _ error: Error? = nil) {
+        NSLog("FAIL: \(text) \(String(describing: error))")
         msg.text = text + (error.map { "\n(\($0.localizedDescription))" } ?? "") + "\nControlla che il PC sia acceso, il server avviato e di essere sul Wi-Fi di casa."
         panel.isHidden = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fail("Non riesco a raggiungere il telecomando.", error) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fail("Connessione interrotta.", error) }
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { panel.isHidden = true }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { NSLog("FINISH"); panel.isHidden = true }
 }
