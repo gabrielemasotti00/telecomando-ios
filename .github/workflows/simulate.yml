@@ -1,0 +1,40 @@
+name: simulate
+on: workflow_dispatch
+jobs:
+  sim:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Scelgo iPhone e iPad
+        run: |
+          echo "PHONE=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')" >> $GITHUB_ENV
+          echo "PAD=$(xcrun simctl list devices available | grep -m1 'iPad' | grep -oE '[0-9A-F-]{36}')" >> $GITHUB_ENV
+      - name: Build per simulatore
+        run: |
+          xcodebuild -project Telecomando.xcodeproj -scheme Telecomando -configuration Debug \
+            -sdk iphonesimulator -destination "id=$PHONE" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Pagina di prova
+        run: (cd test && python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 2; curl -sI http://127.0.0.1:8000/ | head -1
+      - name: Avvio e screenshot
+        run: |
+          mkdir shots
+          APP=build/Build/Products/Debug-iphonesimulator/Telecomando.app
+          for pair in "iphone:$PHONE" "ipad:$PAD"; do
+            n=${pair%%:*}; u=${pair##*:}
+            xcrun simctl boot $u; xcrun simctl bootstatus $u -b >/dev/null
+            xcrun simctl install $u $APP
+            xcrun simctl launch $u it.gabri.telecomando; sleep 4
+            xcrun simctl io $u screenshot shots/$n-1-primo-avvio.png
+            xcrun simctl terminate $u it.gabri.telecomando
+            xcrun simctl launch $u it.gabri.telecomando -remote-url "http://127.0.0.1:8000/"; sleep 8
+            xcrun simctl io $u screenshot shots/$n-2-pagina.png
+            xcrun simctl terminate $u it.gabri.telecomando
+            xcrun simctl launch $u it.gabri.telecomando -remote-url "http://127.0.0.1:9/"; sleep 8
+            xcrun simctl io $u screenshot shots/$n-3-errore.png
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
