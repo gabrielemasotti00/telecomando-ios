@@ -1,0 +1,25 @@
+name: build-ipa
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build senza firma (la firma la fa SideStore)
+        run: |
+          xcodebuild -project Telecomando.xcodeproj -scheme Telecomando -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Crea l'.ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Telecomando.app Payload/
+          zip -qr Telecomando.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Telecomando-ipa
+          path: Telecomando.ipa
