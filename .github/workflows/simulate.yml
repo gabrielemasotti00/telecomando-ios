@@ -32,7 +32,7 @@ jobs:
             xcrun simctl io $u screenshot shots/$n-2-pagina.png
             xcrun simctl terminate $u it.gabri.telecomando || true
             xcrun simctl terminate $u it.gabri.telecomando || true
-            (xcrun simctl launch --console $u it.gabri.telecomando -remote-url "http://127.0.0.1:9/" > shots/log-$n.txt 2>&1 &) ; sleep 3
+            (xcrun simctl launch --console $u it.gabri.telecomando -remote-url "http://non-esiste.invalid/" > shots/log-$n.txt 2>&1 &) ; sleep 3
             xcrun simctl io $u screenshot shots/$n-3-errore-3s.png; sleep 9
             xcrun simctl io $u screenshot shots/$n-3-errore-12s.png; sleep 10
             xcrun simctl io $u screenshot shots/$n-3-errore-22s.png
